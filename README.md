@@ -1,175 +1,94 @@
----
-license: mit
-library_name: sklearn
-pipeline_tag: tabular-regression
-tags:
-- sklearn
-- tabular-regression
-- real-estate
-- built-environment
-- gradient-boosting
-- melbourne
-- ai-methods-1
-metrics:
-- r2
-- mae
-- mape
----
+# Melbourne House Price Prediction
 
-# 5-day2-assignment
+**Team:** Sindhuja Davuluri, Diego Alpizar, Breno Sader, Soumya Datta
 
-# Melbourne Housing Price Prediction
+**Course:** AI Methods I - Day 2: Supervised learning (IAAC MaAI 2026/27)
 
-**Team:** Sindhuja Davuluri, Diego Alpízar, Breno Sader, Soumya Datta  
-**Course:** AI Methods I – Day 2: Supervised learning (IAAC MaAI 2026/27)  
-**Model on Hugging Face:** https://huggingface.co/iaac-maai/team5-melbourne-price-prediction
+**Repository:** [iaac-maai/5-day2-assignment](https://github.com/iaac-maai/5-day2-assignment)  
+**Hosted model:** [team5-melbourne-price-prediction on Hugging Face](https://huggingface.co/iaac-maai/team5-melbourne-price-prediction)
 
-## Intended use
-This model estimates the **sale price of a residential property in Melbourne, Australia** from property characteristics, location variables, and sale-date features. It is a scikit-learn pipeline containing preprocessing and a tuned `HistGradientBoostingRegressor`, trained on a cleaned subset of the Melbourne Housing Market dataset.
+## Use case
 
-- **Intended users and use:** students, architects, designers, buyers, and analysts who need a quick estimate for exploratory studies or want to inspect how property characteristics affect a prediction.
-- **Teaching use:** this is an educational model and should not replace a professional valuation.
-- **Out-of-scope uses:** lending, investment, taxation, legal decisions, listing or purchasing decisions, or any other high-stakes financial decision.
-- **Geographic scope:** Melbourne-area properties represented in the training data; it should not be assumed to generalize to other cities or markets.
-
-## Model details
-| | |
-|---|---|
-| **Problem type** | Regression |
-| **Target** | `log10(Price in AUD)` |
-| **Algorithm** | `HistGradientBoostingRegressor` with gradient-boosted decision trees |
-| **Preprocessing** | Numeric median imputation and scaling; nominal most-frequent imputation and one-hot encoding with `handle_unknown="ignore"` |
-| **Tuning** | `GridSearchCV` over `learning_rate` = 0.05, 0.1, 0.2; `max_leaf_nodes` = 15, 31, 63; `max_iter` = 300 |
-| **Saved file** | `melbourne_best_model.joblib`, the fitted scikit-learn pipeline |
-| **Input shape** | 19 original columns, expanded to 215 encoded/scaled features |
-| **Random state** | 42 |
+The model gives Melbourne buyers and property agents a broad estimate for comparing similar properties during early research. It is a screening aid, not a valuation. A costly mistake would be underpricing a listing or making an offer based on an inaccurate estimate; the model is not intended for lending, investment, taxation, legal, or purchase decisions.
 
 ## Dataset
-| | |
-|---|---|
-| **Name** | Melbourne Housing Snapshot |
-| **Source** | [Kaggle Dataset](https://www.kaggle.com/anthonypino/melbourne-housing-market) |
-| **Rows used** | ~12,000 properties (after cleaning) |
-| **Licence** | CC0: Public Domain |
 
-## Input features
-
-The pipeline expects a pandas `DataFrame` with these 19 columns. The target `Price` is not included in the input.
-
-| Column | Type | Description |
-|---|---|---|
-| `Rooms`, `Distance`, `Bedroom2`, `Bathroom`, `Car` | numeric | Room, distance, bedroom, bathroom, and car-space features |
-| `Landsize`, `YearBuilt`, `Latitude`, `Longitude` | numeric | Land, construction-year, and geographic features |
-| `Propertycount`, `SaleYear`, `SaleMonth` | numeric | Area property count and sale-date features |
-| `HouseAge`, `LandPerRoom`, `BathPerRoom` | numeric | Derived age, land-per-room, and bathroom-per-room features |
-| `HasCarSpace`, `IsHouse` | numeric | Derived binary indicators |
-| `Postcode`, `DistanceZone` | category | Melbourne postcode and CBD-distance zone |
-
-Missing numeric values are imputed with the training median. Missing or unseen nominal categories are handled by the imputer and encoder.
-
-## Output
-
-The model returns `log10` of the predicted sale price in Australian dollars. Convert it back with:
-
-```python
-price_aud = 10 ** log_price
-```
-
-## Training data
-
-The source is the [Melbourne Housing Market Kaggle dataset](https://www.kaggle.com/anthonypino/melbourne-housing-market). The notebook loaded 34,857 rows, retained 12,084 properties after cleaning and feature engineering, and used 9,662 rows for training and 2,416 for testing. The data covers Melbourne-area sales from February 2016 to March 2018.
+The notebooks use the [Melbourne Housing Market dataset on Kaggle](https://www.kaggle.com/datasets/anthonypino/melbourne-housing-market), a historical collection of Melbourne property records originally scraped from Domain.com.au. The source has 34,857 rows and 21 columns; the cleaned modelling table has 12,078 rows and 28 columns and covers February 2016 to March 2018. Kaggle lists the data licence as CC BY-NC-SA 4.0. The raw CSV is downloaded by the notebook and is not committed. The cleaned CSV is retained for reproducibility.
 
 ## Repository structure
+
+```text
+.
+|-- data/
+|   `-- melbourne_house_prices_clean.csv
+|-- figures/
+|-- models/
+|   `-- README.md                     # Hugging Face model card source
+|-- notebook/
+|   |-- data_cleaning_and_EDA.ipynb
+|   `-- supervised_learning.ipynb
+|-- .gitignore
+|-- LICENSE
+|-- README.md
+`-- requirements.txt
 ```
-├── data/        # downloaded and cleaned data (not committed)
-├── figures/     # exported plots (model comparison, error distribution, etc.)
-├── models/      # model card (README.md); model.joblib lives on Hugging Face
-├── notebook/    # supervised_learning.ipynb & data_cleaning_and_EDA.ipynb
-├── requirements.txt
-└── README.md
-```
+
+Model weight files are hosted on Hugging Face and are not stored in this repository.
 
 ## How to run
+
+Use Python 3.11 from the repository root:
+
 ```bash
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m jupyter notebook notebook/data_cleaning_and_EDA.ipynb
 ```
-Open `notebook/supervised_learning.ipynb`, select the `.venv` kernel and run all cells.  
+
+Run the EDA notebook first; it downloads the Kaggle source if needed and writes the cleaned CSV. Then open `notebook/supervised_learning.ipynb` and run all cells. The supervised-learning notebook can also download the raw Kaggle CSV if it is absent. KaggleHub may require Kaggle credentials depending on access settings.
 
 ## Approach
-- **Target:** House price (`Price`, log-transformed), main metric: **$R^2$ score** and **MAE** to evaluate variance explained and real-dollar error.
-- **Features:** 19 initial features including numerical variables (`Rooms`, `Distance`, `Bathroom`, `Landsize`, `YearBuilt`) and categorical zones (`DistanceZone`, `Postcode`). 
-- **Preprocessing:** Scikit-learn Pipelines with `ColumnTransformer`: median imputation and scaling for numerical features, and `OneHotEncoder` for nominal variables.
-- **Models compared:** Dummy Regressor (Baseline), Linear Regression, Ridge, KNN, Decision Tree, Random Forest, and HistGradientBoostingRegressor.
+
+The target is `log10(Price in AUD)`, which reduces the effect of the right-skewed price distribution. Numeric features are imputed with the training median and scaled where appropriate. `Postcode` is one-hot encoded; `Distance`, `Latitude`, `Longitude`, and `DistanceZone` provide additional location information. `Suburb`, `CouncilArea`, and `Regionname` are excluded from the model inputs. The notebook compares a baseline and six model families, then tunes a `HistGradientBoostingRegressor` with five-fold cross-validation.
 
 ## Results
-| Model | CV score ($R^2$ mean ± std) | MAE mean ($) | Fit time (s) |
-|---|---|---|---|
-| Baseline (mean) | -0.00 ± 0.00 | 0.19 | 0.2 s |
-| Linear regression | -71B ± 92B | 1,380,707 | 0.4 s |
-| Ridge | 0.80 ± 0.01 | 0.08 | 0.3 s |
-| KNN (k=10) | 0.80 ± 0.01 | 0.08 | 0.9 s |
-| Decision tree | 0.77 ± 0.02 | 0.08 | 0.4 s |
-| Random forest | 0.86 ± 0.01 | 0.06 | 15.5 s |
-| **Gradient boosting** | **0.87 ± 0.01** | **0.06** | **6.2 s** |
 
-**Final model:** Optimized `HistGradientBoostingRegressor` (via `GridSearchCV`).  
-**Test set performance:** $R^2 = 0.89$, MAE = \$0.06 (log scale), MAPE = $0.96\%$.
+R2 values are evaluated on the log10-price target. MAE is reported in AUD. For ordinary Linear Regression, exponentiating predictions overflows because the unregularized model is numerically unstable; its AUD MAE is therefore unavailable.
 
-![Model comparison](https://huggingface.co/iaac-maai/team5-melbourne-price-prediction/resolve/main/figures/05_regression_test_results.png)
-![Feature importance](https://huggingface.co/iaac-maai/team5-melbourne-price-prediction/resolve/main/figures/06_house_feature_importance.png)
+| Model | CV R2 (log10 price), mean +/- SD | CV MAE (AUD), mean +/- SD | Mean fit time per fold |
+|---|---:|---:|---:|
+| Baseline (mean) | -0.00 +/- 0.00 | 452,134 +/- 17,552 | 0.03 s |
+| Linear Regression | -7.17e16 +/- 9.27e16 | Not finite | 0.09 s |
+| Ridge | 0.80 +/- 0.01 | 201,481 +/- 5,470 | 0.07 s |
+| KNN (k=10) | 0.80 +/- 0.01 | 208,306 +/- 7,128 | 0.03 s |
+| Decision Tree | 0.77 +/- 0.02 | 221,743 +/- 11,173 | 0.10 s |
+| Random Forest | 0.86 +/- 0.01 | 166,924 +/- 8,326 | 5.08 s |
+| Gradient Boosting | 0.87 +/- 0.01 | 162,167 +/- 6,947 | 2.29 s |
 
-## Training procedure
+On the held-out test set, the tuned Gradient Boosting model achieved **R2 = 0.891** on log10 price, **MAE = AUD 151,671**, **RMSE = AUD 252,604**, and **MAPE = 13.49%** after converting both predictions and actual values back to AUD. About **79.3%** of test properties were within 20% of their actual prices.
 
-- The target was transformed with `log10(Price)`.
-- Data was split 80/20 with `random_state=42`; the test set was held out for final evaluation.
-- Five-fold shuffled cross-validation with `random_state=42` was used for comparison and tuning.
-- Models compared included a mean baseline, linear regression, Ridge, KNN, decision tree, random forest, and gradient boosting.
-- The tuned gradient-boosting model was selected because it achieved the strongest cross-validation score among the tested models.
+The top actual-price quintile (AUD 1.465M to 8.0M) had the largest dollar MAE (about AUD 331,932) and the highest MAPE (15.01%). The lowest quintile also had elevated MAPE (14.81%). These errors may support broad screening, but they are too large for setting an offer or listing price without a professional valuation.
 
-On the held-out test set, the final model achieved **R2 = 0.89**, **MAE = 0.06**, **RMSE = 0.08**, and **MAPE = 0.96%**. MAE and RMSE are measured in log10-price units.
+Random Forest and Gradient Boosting have overlapping cross-validation variation: their mean R2 differs by 0.01 with standard deviations of 0.01. This run does not establish a meaningful accuracy advantage for Gradient Boosting. Its practical advantage here is speed: about 2.2 times faster per CV fold (2.29 s versus 5.08 s).
 
-## How to use
+The model uses postcode, distance, coordinates, and distance zone to represent location. Jointly shuffling those location columns on the held-out set lowered R2 from 0.891 to -0.077 (mean over 10 shuffles), a drop of 0.969. The model relies heavily on location; this test measures model dependence, not a causal effect.
 
-```bash
-pip install scikit-learn pandas numpy joblib huggingface_hub
-```
+![Cross-validation model comparison and fit time](figures/03_regression_model_comparison.png)
 
-```python
-import joblib
-import pandas as pd
-from huggingface_hub import hf_hub_download
+![Final test-set price error diagnostics](figures/05_regression_test_results.png)
 
-path = hf_hub_download(
-    repo_id="iaac-maai/team5-melbourne-price-prediction",
-    filename="melbourne_best_model.joblib",
-)
-model = joblib.load(path)
-```
-
-Provide a DataFrame with the 19 columns listed above, then convert the prediction with `price_aud = 10 ** model.predict(example)[0]`.
-
-**Security:** `.joblib` files use Python pickle-based serialization and can execute code when loaded. Only load model files from sources you trust.
-
-## Reproducibility
-
-The full analysis and training workflow is in [day2_application of supervised_learning_model.ipynb](day2_application%20of%20supervised_learning_model.ipynb). It cleans the data, creates derived features, compares models, tunes the final estimator, evaluates the test set, saves figures, and exports the model.
+![Permutation feature importance](figures/06_house_feature_importance.png)
 
 ## Limitations
-- Highly dependent on geographical coordinates (Latitude/Longitude); missing or imprecise location data significantly impacts predictions.
-- Landsize and a few count columns were *capped* at their IQR bounds, and 0 m² is common for units.
-- Dropping rows with a missing YearBuilt removed more than half of the priced sales, which may bias the sample.
-- The data covers only 2016–2018, so conclusions may not hold for today's market.
+
+The training data covers historical Melbourne-area sales from 2016-2018 and is not a current market benchmark. The model may be less reliable for rare property types, unusual homes, or prices outside the training range. Missingness, scraping coverage, and cleaning rules may bias the training sample. No uncertainty intervals are provided. This educational model is not suitable for high-stakes financial decisions.
 
 ## AI usage disclosure
-| | |
-|---|---|
-| **Tools** | Claude |
-| **Why** | To structure code pipelines efficiently, understand mathematical error behaviors (like multicollinearity in linear models), troubleshoot errors, and draft documentation. |
-| **Where** | Notebook logic explanation, pipeline structure, error debugging, and README structure. |
-| **How** | Asked for conceptual breakdowns and code snippets, verified outputs against local execution in Jupyter, and adapted explanations to project requirements. |
-| **Lessons learned** | Using pipelines effectively prevents data leakage, and tree-based models handle complex categorical interactions much better than linear models. |
 
-## License
-Code released under the [MIT License](LICENSE). The dataset is subject to its own licence (see above).
+ChatGPT/Codex assisted with repository cleanup, notebook error correction, metric conversion to AUD, and documentation updates. Claude was also listed as a tool used in the previous submission. Both notebooks were executed and their outputs checked against transformed test-price values. The team remains responsible for reviewing the code and conclusions.
+
+## Licence
+
+Repository code is licensed under the MIT License in [LICENSE](LICENSE). The dataset and its adaptations remain subject to Kaggle's CC BY-NC-SA 4.0 terms.
