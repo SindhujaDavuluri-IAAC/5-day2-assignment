@@ -87,7 +87,7 @@ The training data covers historical Melbourne-area sales from 2016-2018 and is n
 
 ## AI usage disclosure
 
-ChatGPT/Codex assisted with repository cleanup, notebook error correction, metric conversion to AUD, and documentation updates. Claude was also listed as a tool used in the previous submission. Both notebooks were executed and their outputs checked against transformed test-price values. The team remains responsible for reviewing the code and conclusions.
+ChatGPT/Codex assisted with repository cleanup, metric conversion to AUD, and documentation updates. Claude assisted in the refining of the code. Both notebooks were executed and their outputs checked against transformed test-price values. The team remains responsible for reviewing the code and conclusions.
 
 ## Licence
 
